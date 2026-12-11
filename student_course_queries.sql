@@ -83,3 +83,28 @@ JOIN courses c ON e.course_id = c.course_id
 WHERE e.marks = (
   SELECT MAX(marks) FROM enrolments WHERE course_id = e.course_id
 );
+-- 9. CASE: assign a grade band to each result
+SELECT s.name, c.course_name, e.marks,
+  CASE
+    WHEN e.marks >= 85 THEN 'A'
+    WHEN e.marks >= 70 THEN 'B'
+    WHEN e.marks >= 55 THEN 'C'
+    ELSE 'D'
+  END AS grade
+FROM enrolments e
+JOIN students s ON e.student_id = s.student_id
+JOIN courses c ON e.course_id = c.course_id
+ORDER BY e.marks DESC;
+
+-- 10. UPDATE and DELETE: change a mark, then remove a record
+UPDATE enrolments SET marks = 60 WHERE enrol_id = 6;
+DELETE FROM enrolments WHERE enrol_id = 3;
+
+-- 11. VIEW: save a reusable report of average marks per student
+CREATE VIEW student_summary AS
+SELECT s.name, COUNT(e.course_id) AS courses_taken, AVG(e.marks) AS avg_marks
+FROM students s
+JOIN enrolments e ON s.student_id = e.student_id
+GROUP BY s.name;
+
+SELECT * FROM student_summary WHERE avg_marks > 70;
